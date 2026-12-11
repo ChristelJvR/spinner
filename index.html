@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spinner</title>
 <meta name="description" content="Type a list, one entry per line, then spin the wheel to pick one at random. No ads, no sign-up; your list is remembered on your device.">
-<meta name="theme-color" content="#ffc4da">
+<meta name="theme-color" content="#efe9e4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1517" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -17,115 +18,118 @@
 <meta property="og:image" content="https://christeljvr.github.io/spinner/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday toy: playful, tidy, no noise
-   IDEA a fairground prize wheel: berry rim lit by bulbs, a marigold flapper that ticks over pegs
-   PICTURE the wheel itself, large, with a round Spin hub in the middle
-   COLOUR candy pink ground, berry rim and buttons, marigold accent; six bright segment colours
-   TYPE Fredoka for display + Figtree for text
-   LAYOUT laptop: wheel stage left, entries/results card right at equal height; phone: title, wheel, card */
-:root{color-scheme:light dark;--bg:light-dark(#ffc4da,#240a1d);--ink:light-dark(#2a0a20,#ffe9f3);--muted:light-dark(#7d4566,#d9a7c2);--card:light-dark(#fff,#36122e);--soft:light-dark(#fff0f6,#2b0d24);--line:light-dark(#f3c3d7,#5b2a4d);--btn:light-dark(#8c0f50,#d81b7a);--accent:light-dark(#8c0f50,#ff8fc0);--gold:#ffb000}
+/* VOICE everyday, calm and grown-up; the wheel is the only thing that moves
+   IDEA a watch dial: fine minute ticks on a slim bezel, a slender needle, a matte face in soft glazes
+   PICTURE the wheel, as large as the window allows, centred in its own column
+   COLOUR warm stone ground, aubergine ink and buttons; six muted glazes on the wheel
+   TYPE Instrument Sans throughout, weight doing the work
+   LAYOUT laptop: wheel column fills the window height, slim list panel docked right, no page scroll; phone: title, wheel, list */
+:root{color-scheme:light dark;--bg:light-dark(#efe9e4,#1a1517);--ink:light-dark(#2a2326,#efe7e9);--muted:light-dark(#7b6d72,#a99ba1);--card:light-dark(#fbf9f7,#241e20);--soft:light-dark(#f3eeea,#2d2629);--line:light-dark(#e1d7d2,#3b3235);--btn:light-dark(#4f2a40,#a35a83);--accent:light-dark(#4f2a40,#e2b6cf)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-button:disabled{cursor:default;opacity:.55}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.top{display:flex;align-items:center;gap:10px;padding:14px max(4vw,16px);max-width:1280px;margin:0 auto}
-.logo{display:flex;align-items:center;gap:10px;margin-right:auto;font:700 26px/1 Fredoka,system-ui,sans-serif;letter-spacing:-.01em}
-.logo svg{width:32px;height:32px}
-.icon{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink)}
-.icon svg{width:20px;height:20px}
-.share{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border:0;border-radius:999px;background:var(--btn);color:#fff;font-weight:800}
-.share svg{width:18px;height:18px}
-main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:clamp(16px,3vw,40px);padding:0 max(4vw,16px) 32px;max-width:1280px;margin:0 auto}
-.stage{display:flex;flex-direction:column;align-items:center;gap:10px}
-#title{width:min(100%,640px);text-align:center;border:0;border-bottom:2px dashed transparent;background:none;font:600 clamp(26px,3.6vw,40px)/1.15 Fredoka,system-ui,sans-serif;letter-spacing:-.02em;padding:4px 8px;border-radius:0}
-#title:hover,#title:focus{border-bottom-color:var(--accent);outline:none}
-#title::placeholder{color:var(--muted)}
-.wheel{position:relative;width:min(100%,640px,calc(100dvh - 200px));min-width:260px;aspect-ratio:1;margin-top:14px;container-type:inline-size}
-.rim{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 28%,#b8186c,#7c0c46 72%);box-shadow:0 14px 0 #5e0835,inset 0 0 0 3px #ff86b9}
-.bulb{position:absolute;width:3.3%;aspect-ratio:1;margin:-1.65% 0 0 -1.65%;border-radius:50%;background:#fff6cf;box-shadow:0 0 0 2px #ffd36b66,0 0 10px 2px #ffd36b}
-.wheel.spinning .bulb{animation:chase .5s steps(1) infinite}
-.wheel.spinning .bulb:nth-child(odd){animation-delay:-.25s}
-.wheel.won .bulb{animation:chase .3s steps(1) 6}
-@keyframes chase{50%{background:#b5628a;box-shadow:none}}
-#disc{position:absolute;inset:7%;width:86%;height:86%;border-radius:50%;cursor:pointer;will-change:transform;touch-action:manipulation}
+button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.top{flex:none;display:flex;align-items:center;gap:8px;padding:14px max(3vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:600;font-size:19px;letter-spacing:-.01em}
+.logo svg{width:26px;height:26px}
+.icon{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.icon svg{width:19px;height:19px}
+.share{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 15px;border:1px solid var(--line);border-radius:999px;background:transparent;font-weight:600;font-size:15px}
+.share svg{width:17px;height:17px}
+.share:hover,.icon:hover,.tool:hover:not(:disabled){background:var(--soft)}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(16px,3vw,48px);padding:0 max(3vw,16px) 24px}
+.stage{display:flex;flex-direction:column;align-items:center;min-height:0}
+#title{flex:none;width:min(100%,640px);text-align:center;border:0;border-bottom:1px solid transparent;border-radius:0;background:none;font-weight:600;font-size:clamp(24px,2.6vw,34px);line-height:1.2;letter-spacing:-.02em;padding:2px 8px 6px}
+#title:hover,#title:focus{border-bottom-color:var(--line);outline:none}
+#title::placeholder{color:var(--muted);opacity:.75}
+.dial{width:100%;height:min(calc(100vw - 24px),560px);display:grid;place-items:center;container-type:size}
+.wheel{position:relative;width:min(100cqw,calc(100cqh - 16px),760px);aspect-ratio:1;container-type:inline-size}
+.bezel{position:absolute;inset:0;width:100%;height:100%;color:var(--ink)}
+#disc{position:absolute;inset:6%;width:88%;height:88%;border-radius:50%;cursor:pointer;will-change:transform;touch-action:manipulation;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent),0 22px 44px -28px rgba(40,20,30,.5)}
 .wheel.empty #disc{cursor:default}
-.hub{position:absolute;left:50%;top:50%;width:23%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:0;background:radial-gradient(circle at 40% 35%,#fff,#ffe6f1);color:#8c0f50;font:700 7cqi/1 Fredoka,system-ui,sans-serif;letter-spacing:.01em;box-shadow:0 6px 0 #c9799f,inset 0 0 0 5px #ffd0e4;transition:translate .08s,box-shadow .08s}
-.hub:active:not(:disabled){translate:-50% -46%;box-shadow:0 2px 0 #c9799f,inset 0 0 0 5px #ffd0e4}
-.pointer{position:absolute;left:50%;top:-3.5%;width:8.5%;margin-left:-4.25%;transform-origin:50% 25%;z-index:2;pointer-events:none}
+.hub{position:absolute;left:50%;top:50%;width:19%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);background:var(--card);color:var(--accent);font-weight:600;font-size:max(15px,4.6cqi);letter-spacing:-.01em;box-shadow:0 1px 2px rgba(0,0,0,.08),0 12px 26px -14px rgba(40,20,30,.45);transition:transform .15s ease}
+.hub:hover:not(:disabled){transform:scale(1.04)}
+.hub:active:not(:disabled){transform:scale(.97)}
+.pointer{position:absolute;left:50%;top:.6%;width:5.2%;margin-left:-2.6%;transform-origin:50% 26%;z-index:2;pointer-events:none}
 .pointer svg{display:block;width:100%;overflow:visible}
-.hint{margin:14px 0 0;color:var(--muted);font-size:15px;text-align:center}
-.card{position:relative;background:var(--card);border-radius:26px;box-shadow:0 10px 0 color-mix(in srgb,#8c0f50 22%,transparent)}
+.nd{fill:var(--btn)}
+.hint{flex:none;margin:2px 0 0;color:var(--muted);font-size:14px;text-align:center}
+.card{position:relative;height:min(560px,78dvh);background:var(--card);border:1px solid var(--line);border-radius:18px}
+.card:focus-within{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
 .in{position:absolute;inset:0;display:flex;flex-direction:column}
-.tabs{display:flex;gap:6px;padding:12px 12px 0}
-.tab{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border:0;border-radius:14px 14px 0 0;background:none;font:600 19px/1 Fredoka,system-ui,sans-serif;color:var(--muted)}
-.tab[aria-selected=true]{background:var(--soft);color:var(--ink)}
-.badge{display:inline-grid;place-items:center;min-width:30px;height:26px;padding:0 8px;border-radius:999px;background:var(--gold);color:#2a0a20;font:800 14px/1 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.tab:not([aria-selected=true]) .badge{background:var(--line);color:var(--ink)}
-.pane{flex:1;display:flex;flex-direction:column;min-height:0;margin:0 12px;background:var(--soft);border-radius:0 16px 16px 16px}
+.tabs{flex:none;display:flex;gap:6px;padding:4px 12px 0;border-bottom:1px solid var(--line)}
+.tab{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 8px;margin-bottom:-1px;border:0;border-bottom:2px solid transparent;background:none;font-weight:600;font-size:15px;color:var(--muted)}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.badge{display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 7px;border-radius:999px;background:var(--soft);color:var(--ink);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.tab[aria-selected=true] .badge{background:var(--btn);color:#fff}
+.pane{flex:1;display:flex;flex-direction:column;min-height:0}
 .pane[hidden]{display:none}
-.tools{display:flex;flex-wrap:wrap;gap:6px;padding:10px 10px 4px}
-.tool{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:12px;background:var(--card);font-weight:700;font-size:14px}
-.tool svg{width:17px;height:17px;flex:none}
+.tools{flex:none;display:flex;gap:4px;padding:10px 10px 2px}
+.tool{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;justify-content:center;padding:0 11px;border:0;border-radius:10px;background:none;color:var(--ink);font-weight:500;font-size:14px}
+.tool svg{width:17px;height:17px;flex:none;color:var(--muted)}
 .tool.end{margin-left:auto}
-#entries{flex:1;min-height:0;width:100%;resize:none;border:0;outline:none;padding:6px 18px 14px;background:transparent;font:16px/30px Figtree,system-ui,sans-serif;background-image:repeating-linear-gradient(to bottom,transparent 0 29px,var(--line) 29px 30px);background-attachment:local;background-position:0 6px}
-.pane:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
-#paneR:focus-within{box-shadow:none}
-.results{list-style:none;margin:0;padding:4px 10px 10px;overflow-y:auto;flex:1;min-height:0}
+#entries{flex:1;min-height:0;width:100%;resize:none;border:0;outline:none;padding:4px 20px 14px;background:transparent;font:16px/30px "Instrument Sans",system-ui,sans-serif;background-image:repeating-linear-gradient(to bottom,transparent 0 29px,var(--line) 29px 30px);background-attachment:local;background-position:0 4px}
+#entries::placeholder{color:var(--muted)}
+.results{list-style:none;margin:0;padding:2px 12px 10px;overflow-y:auto;flex:1;min-height:0}
 .results li{display:flex;align-items:baseline;gap:12px;padding:11px 8px;border-bottom:1px solid var(--line)}
 .results li:last-child{border-bottom:0}
-.results .rn{flex:1;font-weight:600}
-.results li:first-child .rn{font-weight:800}
+.results .rn{flex:1}
+.results li:first-child .rn{font-weight:600}
 .results time{color:var(--muted);font-size:13px;white-space:nowrap}
-.results .none{display:block;color:var(--muted);border:0;padding:16px 8px}
-.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:10px 22px 14px;font-size:13px;color:var(--muted)}
-.overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,#2a0a20 58%,transparent)}
+.results .none{display:block;color:var(--muted);border:0;padding:14px 8px}
+.foot{flex:none;display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:10px 20px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,#1a1517 42%,transparent);backdrop-filter:blur(3px)}
 .overlay[hidden]{display:none}
-.pop{position:relative;width:min(100%,470px);background:var(--card);border-radius:28px;overflow:hidden;text-align:center;box-shadow:0 14px 0 #5e0835;animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
-@keyframes pop{from{transform:scale(.6);opacity:0}}
-.prize{position:relative;padding:34px 24px 40px;background:var(--pc,#ff3d68);color:var(--pt,#fff)}
-.prize::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:14px;background:radial-gradient(circle at 10px 14px,var(--card) 7px,transparent 7.5px) 0 0/20px 14px repeat-x}
-.kicker{margin:0 0 8px;font-weight:700;font-size:16px;opacity:.9}
-#winName{margin:0;font:600 clamp(30px,7vw,46px)/1.08 Fredoka,system-ui,sans-serif;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
-.pop .x{position:absolute;top:10px;right:10px;background:color-mix(in srgb,currentColor 16%,transparent);color:inherit}
-.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:22px 20px 24px}
-.btn{min-height:48px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:16px}
+.pop{position:relative;width:min(100%,440px);background:var(--card);border-radius:20px;padding:26px 26px 22px;box-shadow:0 30px 70px -30px rgba(20,10,15,.55);animation:rise .28s ease-out}
+@keyframes rise{from{transform:translateY(12px);opacity:0}}
+.kicker{display:flex;align-items:center;gap:8px;margin:0 0 10px;color:var(--muted);font-size:14px;font-weight:500}
+.sw{width:12px;height:12px;border-radius:50%;background:var(--pc,#d9a891);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+#winName{margin:0 44px 0 0;font-weight:600;font-size:clamp(28px,5vw,40px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:anywhere}
+.pop .x{position:absolute;top:14px;right:14px;border:0}
+.pop .x:hover{background:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.btn{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:600;font-size:15px}
+.btn:hover{background:var(--soft)}
 .btn.primary{background:var(--btn);border-color:var(--btn);color:#fff}
-.btn.ghost{border-color:transparent;color:var(--muted)}
-.toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:70;display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);padding:6px 6px 6px 20px;border-radius:999px;background:#2a0a20;color:#fff;box-shadow:0 6px 0 #00000033}
+.btn.ghost{border-color:transparent;color:var(--muted);margin-left:auto}
+.toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:70;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);padding:6px 6px 6px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:15px;box-shadow:0 14px 30px -16px rgba(0,0,0,.5)}
 .toast[hidden]{display:none}
 .toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.toast button{flex:none;min-height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--gold);color:#2a0a20;font-weight:800}
+.toast button{flex:none;min-height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--bg);color:var(--ink);font-weight:600}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.card{height:min(600px,80dvh)}.wheel{width:min(100%,560px)}}
-@media(max-width:600px){.top{padding-block:10px}.tab{font-size:17px;padding:0 12px}.tools .lbl{display:none}.tool{padding:0 13px}.acts .btn{flex:1 1 100%}}
-@media(prefers-reduced-motion:reduce){.wheel .bulb{animation:none!important}.pop{animation:none}}
+@media(min-width:901px){main{grid-template-columns:minmax(0,1fr) clamp(290px,24vw,340px)}.card{height:auto}}
+@media(min-width:901px) and (min-height:540px){body{height:100dvh;overflow:hidden}main{min-height:0;padding-bottom:clamp(14px,2.4vh,26px)}.dial{flex:1;min-height:0;height:auto}}
+@media(max-width:600px){.top{padding-block:10px}.share{padding:0 14px}.acts .btn{flex:1 1 auto}.btn.ghost{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.hub{transition:none}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="logo">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#8c0f50"/><g transform="translate(16 16)"><path d="M0 0V-12A12 12 0 0 1 10.4-6Z" fill="#ff3d68"/><path d="M0 0L10.4-6A12 12 0 0 1 10.4 6Z" fill="#ffb000"/><path d="M0 0L10.4 6A12 12 0 0 1 0 12Z" fill="#0d8f7d"/><path d="M0 0V12A12 12 0 0 1-10.4 6Z" fill="#3a4cff"/><path d="M0 0L-10.4 6A12 12 0 0 1-10.4-6Z" fill="#ff7a2f"/><path d="M0 0L-10.4-6A12 12 0 0 1 0-12Z" fill="#9d4edd"/><circle r="3.6" fill="#fff"/></g></svg>
+    <svg viewBox="0 0 26 26" aria-hidden="true"><g transform="translate(13 13)"><path d="M0 0V-11A11 11 0 0 1 9.53-5.5Z" fill="#d9a891"/><path d="M0 0L9.53-5.5A11 11 0 0 1 9.53 5.5Z" fill="#a8bea6"/><path d="M0 0L9.53 5.5A11 11 0 0 1 0 11Z" fill="#a5b8cf"/><path d="M0 0V11A11 11 0 0 1-9.53 5.5Z" fill="#e4d3ad"/><path d="M0 0L-9.53 5.5A11 11 0 0 1-9.53-5.5Z" fill="#c2a7c0"/><path d="M0 0L-9.53-5.5A11 11 0 0 1 0-11Z" fill="#8fb2ad"/><circle r="3.4" fill="#fbf9f7"/><circle r="12.2" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width=".8"/></g></svg>
     Spinner
   </div>
-  <button class="share" id="share" title="Copy a link that opens this wheel with your list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>Share</button>
+  <button class="share" id="share" title="Copy a link that opens this wheel with your list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>Share</button>
   <button class="icon" id="mute" aria-pressed="false" aria-label="Sound on" title="Sound"></button>
 </header>
 
 <main>
   <section class="stage" aria-label="Wheel">
     <input id="title" aria-label="Wheel name" placeholder="Name this wheel" maxlength="80" autocomplete="off">
-    <div class="wheel" id="wheel">
-      <div class="rim" id="bulbs"></div>
-      <canvas id="disc" aria-hidden="true"></canvas>
-      <button class="hub" id="hub" aria-label="Spin the wheel">SPIN</button>
-      <div class="pointer" id="pointer" aria-hidden="true">
-        <svg viewBox="0 0 40 56"><path d="M20 54L6.6 23A14.5 14.5 0 1 1 33.4 23Z" fill="#ffb000" stroke="#5e0835" stroke-width="3" stroke-linejoin="round"/><path d="M11 13A10 10 0 0 1 22 5" fill="none" stroke="#fff3c2" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="15" r="5" fill="#5e0835"/></svg>
+    <div class="dial">
+      <div class="wheel" id="wheel">
+        <svg class="bezel" id="bezel" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+        <canvas id="disc" aria-hidden="true"></canvas>
+        <button class="hub" id="hub" aria-label="Spin the wheel">Spin</button>
+        <div class="pointer" id="pointer" aria-hidden="true">
+          <svg viewBox="0 0 20 38"><path class="nd" d="M10 37L5.2 10A6 6 0 1 1 14.8 10Z"/><circle cx="10" cy="8" r="2.1" fill="#fbf9f7"/></svg>
+        </div>
       </div>
     </div>
     <p class="hint" id="hint">Tap the wheel or press Spin</p>
@@ -139,29 +143,27 @@ main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:cl
       </div>
       <div class="pane" id="paneE" role="tabpanel" aria-labelledby="tabE">
         <div class="tools">
-          <button class="tool" id="shuffle" aria-label="Shuffle" title="Shuffle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3.5c2 0 3.2 1 4.3 2.6l2.4 3.4c1.1 1.6 2.3 2.6 4.3 2.6H21M3 18h3.5c2 0 3.2-1 4.3-2.6M13.2 8.6c1.1-1.6 2.3-2.6 4.3-2.6H21M18 3l3 3-3 3M18 15l3 3-3 3"/></svg><span class="lbl">Shuffle</span></button>
-          <button class="tool" id="sort" aria-label="Sort A to Z" title="Sort A–Z"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M14 5h7M14 11h5M14 17h3"/></svg><span class="lbl">Sort A–Z</span></button>
-          <button class="tool end" id="clear" aria-label="Clear all entries" title="Clear all entries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="lbl">Clear</span></button>
+          <button class="tool" id="shuffle" aria-label="Shuffle" title="Shuffle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3.5c2 0 3.2 1 4.3 2.6l2.4 3.4c1.1 1.6 2.3 2.6 4.3 2.6H21M3 18h3.5c2 0 3.2-1 4.3-2.6M13.2 8.6c1.1-1.6 2.3-2.6 4.3-2.6H21M18 3l3 3-3 3M18 15l3 3-3 3"/></svg>Shuffle</button>
+          <button class="tool" id="sort" aria-label="Sort A to Z" title="Sort A–Z"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M14 5h7M14 11h5M14 17h3"/></svg>Sort A–Z</button>
+          <button class="tool end" id="clear" aria-label="Clear all entries" title="Clear all entries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
         </div>
         <label class="sr" for="entries">Entries, one per line</label>
         <textarea id="entries" spellcheck="false" autocomplete="off" placeholder="Type one entry per line"></textarea>
       </div>
       <div class="pane" id="paneR" role="tabpanel" aria-labelledby="tabR" hidden>
-        <div class="tools"><button class="tool end" id="clearR" aria-label="Clear results" title="Clear results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="lbl">Clear results</span></button></div>
+        <div class="tools"><button class="tool end" id="clearR" aria-label="Clear results" title="Clear results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Clear results</button></div>
         <ol class="results" id="results"></ol>
       </div>
-      <div class="foot"><span>One entry per line, blank lines are skipped</span><span>Saved on this device</span></div>
+      <div class="foot"><span>One entry per line</span><span>Saved on this device</span></div>
     </div>
   </section>
 </main>
 
 <div class="overlay" id="win" hidden>
   <div class="pop" role="dialog" aria-modal="true" aria-labelledby="winName">
-    <div class="prize" id="prize">
-      <button class="icon x" id="winX" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <p class="kicker">The wheel picked</p>
-      <h2 id="winName"></h2>
-    </div>
+    <button class="icon x" id="winX" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <p class="kicker"><span class="sw" aria-hidden="true"></span>The wheel picked</p>
+    <h2 id="winName"></h2>
     <div class="acts">
       <button class="btn primary" id="again">Spin again</button>
       <button class="btn" id="remove">Remove from list</button>
@@ -177,7 +179,7 @@ main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:cl
 {
 const DEFAULT_TITLE='';
 const DEFAULT_TEXT='';
-const PALETTE=[['#ff3d68','#fff'],['#ffb000','#2a0a20'],['#0d8f7d','#fff'],['#3a4cff','#fff'],['#ff7a2f','#2a0a20'],['#9d4edd','#fff']];
+const PALETTE=['#d9a891','#a8bea6','#a5b8cf','#e4d3ad','#c2a7c0','#8fb2ad'],LABEL='#2a2326',FONT='"Instrument Sans", system-ui, sans-serif';
 const KEY='spinner.v1';
 const $=id=>document.getElementById(id);
 const ta=$('entries'),titleIn=$('title'),cv=$('disc'),ctx=cv.getContext('2d'),wheel=$('wheel'),hub=$('hub'),ptr=$('pointer');
@@ -190,8 +192,8 @@ let state={title:DEFAULT_TITLE,text:DEFAULT_TEXT,results:[],muted:false,updated:
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.text==='string')state={...state,...s}}catch(e){}
 let entries=[],rot=0,spinning=false,winner=null,undoFn=null,toastTimer=0;
 
-/* bulbs around the rim */
-$('bulbs').innerHTML=Array.from({length:24},(_,k)=>{const a=k/24*2*Math.PI;return `<i class="bulb" style="left:${50+46.5*Math.sin(a)}%;top:${50-46.5*Math.cos(a)}%"></i>`}).join('');
+/* bezel: fine ticks like a watch dial, every tenth one longer */
+$('bezel').innerHTML='<circle r="99" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width=".5"/>'+Array.from({length:120},(_,k)=>{const a=k*Math.PI/60,big=k%10===0,r1=97,r0=r1-(big?5:2.6),s=Math.sin(a),c=Math.cos(a);return `<line x1="${(s*r0).toFixed(2)}" y1="${(-c*r0).toFixed(2)}" x2="${(s*r1).toFixed(2)}" y2="${(-c*r1).toFixed(2)}" stroke="currentColor" stroke-opacity="${big?.5:.25}" stroke-width="${big?.7:.45}"/>`}).join('');
 
 function parse(){entries=[];state.text.split('\n').forEach((l,i)=>{const t=l.trim();if(t)entries.push({t,line:i})})}
 function colorFor(i,n){let k=i%PALETTE.length;if(n>1&&i===n-1&&k===0)k=2;return PALETTE[k]}
@@ -202,24 +204,24 @@ function draw(){
   const dpr=Math.min(window.devicePixelRatio||1,2.5),px=Math.round(size*dpr),R=px/2,n=entries.length;
   if(cv.width!==px){cv.width=px;cv.height=px}
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,px,px);ctx.translate(R,R);
-  if(!n){for(let i=0;i<12;i++){const a0=-Math.PI/2+i*Math.PI/6;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R,a0,a0+Math.PI/6+.002);ctx.closePath();ctx.fillStyle=i%2?'#fbe0ec':'#f6cadd';ctx.fill()}return}
+  if(!n){const ink=(getComputedStyle(document.body).color.match(/\d+/g)||[42,35,38]).slice(0,3).join(',');for(let i=0;i<12;i++){const a0=-Math.PI/2+i*Math.PI/6;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R,a0,a0+Math.PI/6+.002);ctx.closePath();ctx.fillStyle=`rgba(${ink},${i%2?.05:.09})`;ctx.fill()}return}
   const seg=2*Math.PI/n;
-  for(let i=0;i<n;i++){const a0=-Math.PI/2+i*seg;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R,a0,a0+seg+(n>1?.002:0));ctx.closePath();ctx.fillStyle=colorFor(i,n)[0];ctx.fill()}
-  const g=ctx.createRadialGradient(0,0,R*.25,0,0,R);g.addColorStop(.7,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(60,0,30,.16)');
+  for(let i=0;i<n;i++){const a0=-Math.PI/2+i*seg;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R,a0,a0+seg+(n>1?.002:0));ctx.closePath();ctx.fillStyle=colorFor(i,n);ctx.fill()}
+  const g=ctx.createRadialGradient(0,0,R*.25,0,0,R);g.addColorStop(.72,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(40,20,30,.07)');
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();
-  if(n>1&&n<=120){ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=Math.max(1,dpr*.8);for(let i=0;i<n;i++){const a=-Math.PI/2+i*seg;ctx.beginPath();ctx.moveTo(Math.cos(a)*R*.25,Math.sin(a)*R*.25);ctx.lineTo(Math.cos(a)*R,Math.sin(a)*R);ctx.stroke()}}
+  if(n>1&&n<=120){ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=Math.max(1,dpr*.9);for(let i=0;i<n;i++){const a=-Math.PI/2+i*seg;ctx.beginPath();ctx.moveTo(Math.cos(a)*R*.22,Math.sin(a)*R*.22);ctx.lineTo(Math.cos(a)*R,Math.sin(a)*R);ctx.stroke()}}
   let fs=Math.min(R*.085,seg*R*.8*.62);fs=Math.max(fs,9.5*dpr);
   const outer=R*.9,inner=Math.max(R*.3,Math.min(R*.6,fs*.85/Math.max(seg,.001))),maxW=outer-inner;
-  ctx.font=`700 ${fs}px Figtree, system-ui, sans-serif`;ctx.textAlign='right';ctx.textBaseline='middle';
+  ctx.font=`600 ${fs}px ${FONT}`;ctx.textAlign='right';ctx.textBaseline='middle';
   if(n<=220)for(let i=0;i<n;i++){
     const t=entries[i].t,w=ctx.measureText(t).width;let f=fs;
     if(w>maxW)f=Math.max(fs*.62,9.5*dpr,fs*maxW/w);
-    ctx.save();ctx.font=`700 ${f}px Figtree, system-ui, sans-serif`;ctx.rotate(-Math.PI/2+(i+.5)*seg);ctx.fillStyle=colorFor(i,n)[1];ctx.fillText(fit(t,maxW),outer,f*.06);ctx.restore();
+    ctx.save();ctx.font=`600 ${f}px ${FONT}`;ctx.rotate(-Math.PI/2+(i+.5)*seg);ctx.fillStyle=LABEL;ctx.fillText(fit(t,maxW),outer,f*.06);ctx.restore();
   }
-  if(n>1&&n<=100){const pr=Math.max(R*.013,2*dpr);for(let i=0;i<n;i++){const a=-Math.PI/2+i*seg;ctx.beginPath();ctx.arc(Math.cos(a)*R*.962,Math.sin(a)*R*.962,pr,0,7);ctx.fillStyle='#fff6cf';ctx.fill();ctx.lineWidth=pr*.5;ctx.strokeStyle='#5e0835';ctx.stroke()}}
 }
 const ro=new ResizeObserver(draw);ro.observe(cv);
 document.fonts?.ready.then(draw);
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',draw);
 
 function refresh(){
   parse();const n=entries.length;
@@ -282,15 +284,15 @@ function blip(f,dur,type,vol,when=0){if(!ac||state.muted)return;const t=ac.curre
 let lastTick=0;
 function tick(){
   const now=performance.now();if(now-lastTick<45)return;lastTick=now;
-  if(!reduce())ptr.animate([{transform:'rotate(-26deg)'},{transform:'rotate(0deg)'}],{duration:150,easing:'cubic-bezier(.3,1.6,.5,1)'});
-  blip(1500,.025,'square',.025);
+  if(!reduce())ptr.animate([{transform:'rotate(-14deg)'},{transform:'rotate(0deg)'}],{duration:130,easing:'ease-out'});
+  blip(1100,.02,'triangle',.05);
 }
-function fanfare(){[523,659,784,1047].forEach((f,k)=>blip(f,k===3?.5:.18,'triangle',.09,k*.1))}
+function fanfare(){[659,880,1319].forEach((f,k)=>blip(f,k===2?.9:.45,'sine',.07,k*.11))}
 function boom(){
   if(typeof window.confetti!=='function')return;
-  const r=wheel.getBoundingClientRect(),colors=PALETTE.map(p=>p[0]).concat('#fff6cf'),o={disableForReducedMotion:true,zIndex:60,colors};
-  window.confetti({...o,particleCount:150,spread:100,startVelocity:48,origin:{x:(r.left+r.width/2)/innerWidth,y:(r.top+r.height/2)/innerHeight}});
-  setTimeout(()=>{window.confetti({...o,particleCount:70,angle:60,spread:65,origin:{x:0,y:.75}});window.confetti({...o,particleCount:70,angle:120,spread:65,origin:{x:1,y:.75}})},220);
+  const r=wheel.getBoundingClientRect(),o={disableForReducedMotion:true,zIndex:60,colors:PALETTE.concat('#4f2a40'),scalar:.9,ticks:240,origin:{x:(r.left+r.width/2)/innerWidth,y:(r.top+r.height*.42)/innerHeight}};
+  window.confetti({...o,particleCount:110,spread:80,startVelocity:40});
+  setTimeout(()=>window.confetti({...o,particleCount:50,spread:120,startVelocity:28}),180);
 }
 
 /* spinning: the winner is drawn fairly first, then the wheel is aimed at a random spot inside its slice */
@@ -301,7 +303,7 @@ function spin(){
   const n=entries.length,seg=360/n,i=Math.floor(rnd()*n),a=(i+.12+.76*rnd())*seg;
   const turns=reduce()?1:5+Math.floor(rnd()*3),r0=rot,r1=r0-mod(r0,360)+mod(-a,360)+360*turns;
   const dur=reduce()?900:4800+rnd()*1400,t0=performance.now();
-  spinning=true;wheel.classList.remove('won');wheel.classList.add('spinning');ta.readOnly=true;
+  spinning=true;ta.readOnly=true;
   let last=idxAt(r0);
   const step=now=>{
     const t=Math.min(1,(now-t0)/dur),e=1-(1-t)**4;
@@ -312,13 +314,13 @@ function spin(){
   requestAnimationFrame(step);
 }
 function done(i){
-  spinning=false;ta.readOnly=false;wheel.classList.remove('spinning');void wheel.offsetWidth;wheel.classList.add('won');
+  spinning=false;ta.readOnly=false;
   rot=mod(rot,360);cv.style.transform=`rotate(${rot}deg)`;
   const w=entries[i],c=colorFor(i,entries.length);
   winner={t:w.t,line:w.line};
   state.results.unshift({t:w.t,at:Date.now()});state.results=state.results.slice(0,100);
   commit();renderResults();
-  $('prize').style.setProperty('--pc',c[0]);$('prize').style.setProperty('--pt',c[1]);
+  $('win').style.setProperty('--pc',c);
   $('winName').textContent=w.t;$('win').hidden=false;$('again').focus();
   fanfare();boom();
 }
