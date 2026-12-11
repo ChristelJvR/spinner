@@ -4,7 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spinner</title>
-<meta name="claude:search" content="A decision wheel: type a list with one entry per line, then tap the wheel or its Spin button to pick one at random. A winner card pops up with confetti and offers to spin again, remove the winner from the list, or close without changes. Entries and past results are remembered between visits. Styled as a fairground prize wheel with a ring of light bulbs, a ticking pointer and candy colours; also called a wheel of names, random picker or spin the wheel.">
+<meta name="description" content="Type a list, one entry per line, then spin the wheel to pick one at random. No ads, no sign-up; your list is remembered on your device.">
+<meta name="theme-color" content="#ffc4da">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Spinner">
+<meta property="og:title" content="Spinner">
+<meta property="og:description" content="Type a list, spin the wheel, get a winner. No ads, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://christeljvr.github.io/spinner/">
+<meta property="og:image" content="https://christeljvr.github.io/spinner/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -29,6 +39,8 @@ button:disabled{cursor:default;opacity:.55}
 .logo svg{width:32px;height:32px}
 .icon{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink)}
 .icon svg{width:20px;height:20px}
+.share{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 14px;border:0;border-radius:999px;background:var(--btn);color:#fff;font-weight:800}
+.share svg{width:18px;height:18px}
 main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:clamp(16px,3vw,40px);padding:0 max(4vw,16px) 32px;max-width:1280px;margin:0 auto}
 .stage{display:flex;flex-direction:column;align-items:center;gap:10px}
 #title{width:min(100%,640px);text-align:center;border:0;border-bottom:2px dashed transparent;background:none;font:600 clamp(26px,3.6vw,40px)/1.15 Fredoka,system-ui,sans-serif;letter-spacing:-.02em;padding:4px 8px;border-radius:0}
@@ -96,13 +108,14 @@ main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:cl
 </style>
 </head>
 <body>
-<claude-header class="top">
+<header class="top">
   <div class="logo">
     <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#8c0f50"/><g transform="translate(16 16)"><path d="M0 0V-12A12 12 0 0 1 10.4-6Z" fill="#ff3d68"/><path d="M0 0L10.4-6A12 12 0 0 1 10.4 6Z" fill="#ffb000"/><path d="M0 0L10.4 6A12 12 0 0 1 0 12Z" fill="#0d8f7d"/><path d="M0 0V12A12 12 0 0 1-10.4 6Z" fill="#3a4cff"/><path d="M0 0L-10.4 6A12 12 0 0 1-10.4-6Z" fill="#ff7a2f"/><path d="M0 0L-10.4-6A12 12 0 0 1 0-12Z" fill="#9d4edd"/><circle r="3.6" fill="#fff"/></g></svg>
     Spinner
   </div>
+  <button class="share" id="share" title="Copy a link that opens this wheel with your list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>Share</button>
   <button class="icon" id="mute" aria-pressed="false" aria-label="Sound on" title="Sound"></button>
-</claude-header>
+</header>
 
 <main>
   <section class="stage" aria-label="Wheel">
@@ -137,7 +150,7 @@ main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:cl
         <div class="tools"><button class="tool end" id="clearR" aria-label="Clear results" title="Clear results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="lbl">Clear results</span></button></div>
         <ol class="results" id="results"></ol>
       </div>
-      <div class="foot"><span>One entry per line, blank lines are skipped</span><span id="sync">Saved in this browser</span></div>
+      <div class="foot"><span>One entry per line, blank lines are skipped</span><span>Saved on this device</span></div>
     </div>
   </section>
 </main>
@@ -162,8 +175,8 @@ main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:cl
 <script src="https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.3/confetti.browser.min.js"></script>
 <script>
 {
-const DEFAULT_TITLE='What should I read next?';
-const DEFAULT_TEXT=["The Catcher in the Rye","Never Let Me Go","Kairos","Circe","Kiss Her Once for Me","Evenings and Weekends","Shift the Tide","Fruit Fly","Heap Earth Upon It","The Correspondent","Heart the Lover","Bellies","Taiwan Travelogue","Giovanni’s Room","Our Wives Under The Sea","Orlanda","Antiquity","Hunchback","Martyr!","All The Lovers In The Night","Universality","A Room Above a Shop","Marlene","Imogen, Obviously","If You Still Recognise Me","The Language of Seabirds","The Falling in Love Montage","Hani and Ishu’s Guide to Fake Dating","The Sailor Who Fell from Grace with the Sea","Three Days in June","Young Mungo","The Housekeeper and the Professor","Eileen","My Dark Vanessa","Carol","Under the Eye of the Big Bird","Swimming in the Dark","Seascraper","The Vegetarian","The Diary of a CEO","Convenience Store Woman","I Want to Die but I Want to Eat Tteokbokki","Boy Parts","Carmilla","Normal People","Dungeon Crawler Carl","The Prophets","Creation Lake","Held","Wild Dark Shore","Hello Beautiful","The Pairing","That Green Eyed Girl","Perfume & Pain","Prophet Song","The Memory Police","The Bee Sting","Oranges Are Not the Only Fruit","Hamnet","The Millionaire Fastlane","Atomic Habits Las…","Madonna in a Fur Coat","One Day You’ll Le…","Hunger Games Series"].join('\n');
+const DEFAULT_TITLE='';
+const DEFAULT_TEXT='';
 const PALETTE=[['#ff3d68','#fff'],['#ffb000','#2a0a20'],['#0d8f7d','#fff'],['#3a4cff','#fff'],['#ff7a2f','#2a0a20'],['#9d4edd','#fff']];
 const KEY='spinner.v1';
 const $=id=>document.getElementById(id);
@@ -189,7 +202,7 @@ function draw(){
   const dpr=Math.min(window.devicePixelRatio||1,2.5),px=Math.round(size*dpr),R=px/2,n=entries.length;
   if(cv.width!==px){cv.width=px;cv.height=px}
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,px,px);ctx.translate(R,R);
-  if(!n){ctx.fillStyle='#f7d0e1';ctx.beginPath();ctx.arc(0,0,R,0,7);ctx.fill();return}
+  if(!n){for(let i=0;i<12;i++){const a0=-Math.PI/2+i*Math.PI/6;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R,a0,a0+Math.PI/6+.002);ctx.closePath();ctx.fillStyle=i%2?'#fbe0ec':'#f6cadd';ctx.fill()}return}
   const seg=2*Math.PI/n;
   for(let i=0;i<n;i++){const a0=-Math.PI/2+i*seg;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R,a0,a0+seg+(n>1?.002:0));ctx.closePath();ctx.fillStyle=colorFor(i,n)[0];ctx.fill()}
   const g=ctx.createRadialGradient(0,0,R*.25,0,0,R);g.addColorStop(.7,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(60,0,30,.16)');
@@ -198,7 +211,11 @@ function draw(){
   let fs=Math.min(R*.085,seg*R*.8*.62);fs=Math.max(fs,9.5*dpr);
   const outer=R*.9,inner=Math.max(R*.3,Math.min(R*.6,fs*.85/Math.max(seg,.001))),maxW=outer-inner;
   ctx.font=`700 ${fs}px Figtree, system-ui, sans-serif`;ctx.textAlign='right';ctx.textBaseline='middle';
-  if(n<=220)for(let i=0;i<n;i++){ctx.save();ctx.rotate(-Math.PI/2+(i+.5)*seg);ctx.fillStyle=colorFor(i,n)[1];ctx.fillText(fit(entries[i].t,maxW),outer,fs*.06);ctx.restore()}
+  if(n<=220)for(let i=0;i<n;i++){
+    const t=entries[i].t,w=ctx.measureText(t).width;let f=fs;
+    if(w>maxW)f=Math.max(fs*.62,9.5*dpr,fs*maxW/w);
+    ctx.save();ctx.font=`700 ${f}px Figtree, system-ui, sans-serif`;ctx.rotate(-Math.PI/2+(i+.5)*seg);ctx.fillStyle=colorFor(i,n)[1];ctx.fillText(fit(t,maxW),outer,f*.06);ctx.restore();
+  }
   if(n>1&&n<=100){const pr=Math.max(R*.013,2*dpr);for(let i=0;i<n;i++){const a=-Math.PI/2+i*seg;ctx.beginPath();ctx.arc(Math.cos(a)*R*.962,Math.sin(a)*R*.962,pr,0,7);ctx.fillStyle='#fff6cf';ctx.fill();ctx.lineWidth=pr*.5;ctx.strokeStyle='#5e0835';ctx.stroke()}}
 }
 const ro=new ResizeObserver(draw);ro.observe(cv);
@@ -225,37 +242,38 @@ function setMute(){
   $('mute').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>${m?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>'}</svg>`;
 }
 
-/* saving: this browser always, plus the signed-in Claude account when available */
-let docRef=null,saving=false,saveAgain=false,remoteTimer=0;
+/* saving: this device only, no account needed */
 function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
-function commit(){state.updated=Date.now();saveLocal();if(docRef){clearTimeout(remoteTimer);remoteTimer=setTimeout(pushRemote,700)}}
-async function pushRemote(){
-  if(!docRef)return;if(saving){saveAgain=true;return}
-  saving=true;
-  try{await docRef.set({title:state.title,text:state.text,results:state.results,muted:state.muted,updated:state.updated});$('sync').textContent='Saved to your Claude account'}
-  catch(e){$('sync').textContent='Saved in this browser only'}
-  saving=false;if(saveAgain){saveAgain=false;pushRemote()}
+function commit(){state.updated=Date.now();saveLocal()}
+
+/* share links carry the wheel in the #fragment, which never reaches a server */
+const b64e=s=>{let bin='';new TextEncoder().encode(s).forEach(x=>bin+=String.fromCharCode(x));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+function shareUrl(){return location.origin+location.pathname+'#w='+b64e(JSON.stringify({t:state.title.trim(),e:lines()}))}
+async function share(){
+  if(!entries.length){toast('Add some entries first, then share');return}
+  const url=shareUrl();
+  if(navigator.share&&matchMedia('(pointer: coarse)').matches){try{await navigator.share({title:state.title.trim()||'Spinner',url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  let ok=false;
+  try{await navigator.clipboard.writeText(url);ok=true}catch(e){ok=legacyCopy(url)}
+  if(ok)toast('Link copied. It opens this wheel with your list.');
+  else{try{window.prompt('Copy this link to share your wheel:',url)}catch(e){toast('Couldn\u2019t copy the link on this browser')}}
 }
-function apply(d){
-  if(!d||typeof d.text!=='string')return;
-  state={title:typeof d.title==='string'?d.title:state.title,text:d.text,results:Array.isArray(d.results)?d.results.filter(r=>r&&typeof r.t==='string').map(r=>({t:r.t,at:+r.at||0})).slice(0,100):[],muted:!!d.muted,updated:+d.updated||0};
-  saveLocal();ta.value=state.text;titleIn.value=state.title;refresh();renderResults();setMute();
-}
-(async()=>{
+function legacyCopy(t){const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}x.remove();return ok}
+function loadShared(){
+  const m=location.hash.match(/^#w=([A-Za-z0-9_-]+)$/);if(!m)return;
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   try{
-    if(!window.claude?.use)return;
-    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
-    if(!db||!user)return;
-    const id=await user.id();if(!id)return;
-    const ref=db.doc('data/users/'+id+'/spinner');
-    const snap=await ref.get();
-    docRef=ref;
-    if(snap.exists){const d=snap.data(),u=+d.updated||0;if(u>state.updated)apply(d);else if(state.updated>u)pushRemote()}
-    else if(!snap.metadata?.fromCache&&state.updated>0)pushRemote();
-    $('sync').textContent='Saved to your Claude account';
-    ref.onSnapshot(s=>{if(!s.exists)return;const d=s.data();if((+d.updated||0)>state.updated&&!spinning&&$('win').hidden&&document.activeElement!==ta&&document.activeElement!==titleIn)apply(d)});
+    const d=JSON.parse(b64d(m[1]));if(!d||!Array.isArray(d.e))return;
+    const text=d.e.filter(x=>typeof x==='string').map(x=>x.trim()).filter(Boolean).slice(0,500).join('\n');
+    const title=typeof d.t==='string'?d.t.slice(0,80):'';
+    if(text===state.text&&title===state.title)return;
+    const prev={title:state.title,text:state.text},had=prev.text.trim()!=='';
+    const put=(t,x)=>{state.title=t;state.text=x;titleIn.value=t;ta.value=x;refresh();commit()};
+    put(title,text);
+    toast('Loaded a shared wheel',had?()=>put(prev.title,prev.text):null);
   }catch(e){}
-})();
+}
 
 /* sound */
 let ac=null;
@@ -341,11 +359,14 @@ $('clear').addEventListener('click',()=>{if(state.text.trim())setText('','Cleare
 $('clearR').addEventListener('click',()=>{const prev=state.results;state.results=[];renderResults();commit();toast('Cleared results',()=>{state.results=prev;renderResults();commit()})});
 $('undo').addEventListener('click',()=>{const f=undoFn;undoFn=null;$('toast').hidden=true;if(f)f()});
 $('mute').addEventListener('click',()=>{state.muted=!state.muted;setMute();commit()});
+$('share').addEventListener('click',share);
+window.addEventListener('hashchange',loadShared);
 const tabs=[[$('tabE'),$('paneE')],[$('tabR'),$('paneR')]];
 tabs.forEach(([t],k)=>t.addEventListener('click',()=>tabs.forEach(([b,p],j)=>{b.setAttribute('aria-selected',j===k);p.hidden=j!==k})));
 
 ta.value=state.text;titleIn.value=state.title;
 refresh();renderResults();setMute();
+loadShared();
 }
 </script>
 </body>
