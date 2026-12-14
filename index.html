@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spinner</title>
-<meta name="description" content="Type a list, one entry per line, then spin the wheel to pick one at random. No ads, no sign-up; your list is remembered on your device.">
+<meta name="description" content="Type a list, one entry per line, then spin the wheel to pick one at random. No ads, no sign-up; your wheels are remembered on your device.">
 <meta name="theme-color" content="#efe9e4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1a1517" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
@@ -37,13 +37,16 @@ button{cursor:pointer}
 button:disabled{cursor:default;opacity:.45}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .top{flex:none;display:flex;align-items:center;gap:8px;padding:14px max(3vw,16px)}
-.logo{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:600;font-size:19px;letter-spacing:-.01em}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:19px;letter-spacing:-.01em}
 .logo svg{width:26px;height:26px}
 .icon{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink)}
 .icon svg{width:19px;height:19px}
-.share{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 15px;border:1px solid var(--line);border-radius:999px;background:transparent;font-weight:600;font-size:15px}
-.share svg{width:17px;height:17px}
-.share:hover,.icon:hover,.tool:hover:not(:disabled){background:var(--soft)}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px 0 15px;border:1px solid var(--line);border-radius:999px;background:transparent;font-weight:600;font-size:15px;white-space:nowrap}
+.pill svg{width:17px;height:17px;flex:none}
+.pill:hover,.icon:hover,.tool:hover:not(:disabled){background:var(--soft)}
+#wheelsBtn{margin:0 auto 0 14px;padding-right:9px}
+#wheelsBtn .sm{display:none}
+.pill .badge{min-width:22px;height:20px;padding:0 6px;font-size:12px}
 main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(16px,3vw,48px);padding:0 max(3vw,16px) 24px}
 .stage{display:flex;flex-direction:column;align-items:center;min-height:0}
 #title{flex:none;width:min(100%,640px);text-align:center;border:0;border-bottom:1px solid transparent;border-radius:0;background:none;font-weight:600;font-size:clamp(24px,2.6vw,34px);line-height:1.2;letter-spacing:-.02em;padding:2px 8px 6px}
@@ -102,21 +105,56 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(16px,3vw,
 .toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:70;display:flex;align-items:center;gap:12px;max-width:calc(100% - 32px);padding:6px 6px 6px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:15px;box-shadow:0 14px 30px -16px rgba(0,0,0,.5)}
 .toast[hidden]{display:none}
 .toast span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* My wheels: a drawer that slides over the page, so the layout underneath never moves */
+.drawer{position:fixed;inset:0;z-index:50;background:color-mix(in srgb,#1a1517 42%,transparent);backdrop-filter:blur(3px)}
+.drawer[hidden]{display:none}
+.sheet{position:absolute;top:0;bottom:0;left:0;width:min(380px,92vw);display:flex;flex-direction:column;background:var(--card);border-right:1px solid var(--line);box-shadow:24px 0 60px -36px rgba(20,10,15,.55);animation:slide .26s ease-out}
+@keyframes slide{from{transform:translateX(-28px);opacity:0}}
+.sheet-head{flex:none;display:flex;align-items:center;justify-content:space-between;padding:14px 12px 2px 22px}
+.sheet-head h2{margin:0;font-size:19px;font-weight:600;letter-spacing:-.01em}
+.sheet .x{border:0}
+.newbtn{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 16px 16px}
+.newbtn svg{width:17px;height:17px}
+.wlist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;list-style:none;margin:0;padding:8px 10px;border-top:1px solid var(--line)}
+.wrow{position:relative;border-radius:12px}
+.wrow+.wrow{margin-top:2px}
+.wrow.on{background:var(--soft)}
+.wrow.on::before{content:"";position:absolute;left:0;top:14px;height:32px;width:3px;border-radius:0 3px 3px 0;background:var(--btn)}
+.wmain{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 54px 8px 14px;border:0;border-radius:12px;background:none;text-align:left}
+button.wmain:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.glyph{flex:none;width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.glyph.empty{box-shadow:inset 0 0 0 1.5px var(--line)}
+.wtext{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+.wname{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wname.untitled{color:var(--muted);font-weight:500}
+.wmeta{color:var(--muted);font-size:13px}
+.wmore{position:absolute;top:8px;right:6px;border:0}
+.wmore svg{color:var(--muted)}
+.wmore:hover,.wmore[aria-expanded=true]{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.wacts{display:flex;flex-wrap:wrap;gap:2px;padding:0 8px 8px 50px}
+.wacts .tool{padding:0 10px}
+.wname-input{flex:1;min-height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-weight:600;font-size:16px;outline:none}
+.wname-input:focus{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.sheet-foot{flex:none;padding:12px 22px 14px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+body.locked{overflow:hidden}
 .toast button{flex:none;min-height:38px;padding:0 16px;border:0;border-radius:999px;background:var(--bg);color:var(--ink);font-weight:600}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(min-width:901px){main{grid-template-columns:minmax(0,1fr) clamp(290px,24vw,340px)}.card{height:auto}}
 @media(min-width:901px) and (min-height:540px){body{height:100dvh;overflow:hidden}main{min-height:0;padding-bottom:clamp(14px,2.4vh,26px)}.dial{flex:1;min-height:0;height:auto}}
-@media(max-width:600px){.top{padding-block:10px}.share{padding:0 14px}.acts .btn{flex:1 1 auto}.btn.ghost{margin-left:0}}
-@media(prefers-reduced-motion:reduce){.pop{animation:none}.hub{transition:none}}
+@media(max-width:600px){.top{padding-block:10px}.pill{padding:0 14px}#wheelsBtn{padding-right:9px}.acts .btn{flex:1 1 auto}.btn.ghost{margin-left:0}}
+@media(max-width:480px){.top{gap:6px;padding-inline:12px}.top>*{flex:none}.logo .word,#wheelsBtn .badge,#wheelsBtn .lg{display:none}#wheelsBtn .sm{display:inline}.pill,#wheelsBtn{padding:0 13px 0 12px}#wheelsBtn{margin-left:4px}}
+@media(max-width:369px){.logo{display:none}#wheelsBtn{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.pop,.sheet{animation:none}.hub{transition:none}}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="logo">
     <svg viewBox="0 0 26 26" aria-hidden="true"><g transform="translate(13 13)"><path d="M0 0V-11A11 11 0 0 1 9.53-5.5Z" fill="#d9a891"/><path d="M0 0L9.53-5.5A11 11 0 0 1 9.53 5.5Z" fill="#a8bea6"/><path d="M0 0L9.53 5.5A11 11 0 0 1 0 11Z" fill="#a5b8cf"/><path d="M0 0V11A11 11 0 0 1-9.53 5.5Z" fill="#e4d3ad"/><path d="M0 0L-9.53 5.5A11 11 0 0 1-9.53-5.5Z" fill="#c2a7c0"/><path d="M0 0L-9.53-5.5A11 11 0 0 1 0-11Z" fill="#8fb2ad"/><circle r="3.4" fill="#fbf9f7"/><circle r="12.2" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width=".8"/></g></svg>
-    Spinner
+    <span class="word">Spinner</span>
   </div>
-  <button class="share" id="share" title="Copy a link that opens this wheel with your list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>Share</button>
+  <button class="pill" id="wheelsBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer" title="Switch, add or manage your wheels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6.5"/><path d="M9 12V5.5M9 12l5.6 3.25"/><path d="M15.2 5.6a8.5 8.5 0 0 1 0 12.8M18.6 7.2a8.5 8.5 0 0 1 0 9.6"/></svg><span class="lg">My wheels</span><span class="sm">Wheels</span> <span class="badge" id="countW">1</span></button>
+  <button class="pill" id="share" title="Copy a link to this wheel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>Share</button>
   <button class="icon" id="theme" aria-label="Switch to dark mode" title="Switch to dark mode"></button>
   <button class="icon" id="mute" aria-pressed="false" aria-label="Sound on" title="Sound"></button>
 </header>
@@ -174,15 +212,22 @@ main{flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(16px,3vw,
   </div>
 </div>
 
+<div class="drawer" id="drawer" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="sheet-head"><h2 id="drawerTitle">My wheels</h2><button class="icon x" id="drawerX" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <button class="btn primary newbtn" id="newWheel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New wheel</button>
+    <ul class="wlist" id="wlist" aria-label="Your wheels"></ul>
+    <div class="sheet-foot">Saved on this device</div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button id="undo">Undo</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.js"></script>
 <script>
 {
-const DEFAULT_TITLE='';
-const DEFAULT_TEXT='';
 const PALETTE=['#d9a891','#a8bea6','#a5b8cf','#e4d3ad','#c2a7c0','#8fb2ad'],LABEL='#2a2326',FONT='"Instrument Sans", system-ui, sans-serif';
-const KEY='spinner.v1';
+const KEY='spinner.wheels',OLD_KEY='spinner.v1',ID_RE=/^[a-z0-9]{4,24}$/;
 const $=id=>document.getElementById(id);
 const ta=$('entries'),titleIn=$('title'),cv=$('disc'),ctx=cv.getContext('2d'),wheel=$('wheel'),hub=$('hub'),ptr=$('pointer');
 const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -190,9 +235,9 @@ const mod=(a,b)=>((a%b)+b)%b;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296};
 
-let state={title:DEFAULT_TITLE,text:DEFAULT_TEXT,results:[],muted:false,updated:0};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s.text==='string')state={...state,...s}}catch(e){}
-let entries=[],rot=0,spinning=false,winner=null,undoFn=null,toastTimer=0;
+/* store: every wheel on this device; state: the wheel that is open (always one of store.wheels) */
+let store,state;
+let entries=[],rot=0,spinning=false,raf=0,winner=null,undoFn=null,toastTimer=0,urlTimer=0,saveWarned=false,drawerOpen=false,expanded=null,renaming=null;
 
 /* bezel: fine ticks like a watch dial, every tenth one longer */
 $('bezel').innerHTML='<circle r="99.4" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width=".5"/>'+Array.from({length:120},(_,k)=>{const a=k*Math.PI/60,big=k%10===0,r1=98,r0=r1-(big?4:2.2),s=Math.sin(a),c=Math.cos(a);return `<line x1="${(s*r0).toFixed(2)}" y1="${(-c*r0).toFixed(2)}" x2="${(s*r1).toFixed(2)}" y2="${(-c*r1).toFixed(2)}" stroke="currentColor" stroke-opacity="${big?.5:.25}" stroke-width="${big?.7:.45}"/>`}).join('');
@@ -253,47 +298,224 @@ function renderResults(){
   $('results').innerHTML=state.results.length?state.results.map(r=>`<li><span class="rn">${esc(r.t)}</span><time>${esc(when(r.at))}</time></li>`).join(''):'<li class="none">No spins yet. Winners land here.</li>';
 }
 function setMute(){
-  const m=state.muted;$('mute').setAttribute('aria-pressed',m);$('mute').setAttribute('aria-label',m?'Sound off':'Sound on');
+  const m=store.muted;$('mute').setAttribute('aria-pressed',m);$('mute').setAttribute('aria-label',m?'Sound off':'Sound on');
   $('mute').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>${m?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>'}</svg>`;
 }
 
-/* saving: this device only, no account needed */
-function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
-function commit(){state.updated=Date.now();saveLocal()}
+/* saving: every wheel lives on this device only, no account needed */
+const now=()=>Date.now();
+const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');
+const linesOf=t=>t.split('\n').map(l=>l.trim()).filter(Boolean);
+const nameOf=w=>w.title.trim()||'Untitled wheel';
+const isEmpty=w=>!w.title.trim()&&!w.text.trim()&&!w.results.length;
+const copyName=t=>t?t.slice(0,73)+' (copy)':'';
+function blank(o){const t=now();return {id:newId(),title:'',text:'',results:[],created:t,edited:t,used:t,...o}}
+function clean(w){
+  if(!w||typeof w!=='object'||typeof w.text!=='string')return null;
+  const t=+w.edited||+w.updated||now();
+  return {id:typeof w.id==='string'&&ID_RE.test(w.id)?w.id:newId(),title:typeof w.title==='string'?w.title.slice(0,80):'',text:w.text,
+    results:Array.isArray(w.results)?w.results.filter(r=>r&&typeof r.t==='string').slice(0,100):[],created:+w.created||t,edited:t,used:+w.used||t};
+}
+function readStore(){
+  try{
+    const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s||!Array.isArray(s.wheels))return null;
+    const seen=new Set(),wheels=s.wheels.map(clean).filter(w=>w&&!seen.has(w.id)&&seen.add(w.id));
+    return {current:typeof s.current==='string'?s.current:null,muted:!!s.muted,wheels};
+  }catch(e){return null}
+}
+function loadStore(){
+  const s=readStore();if(s)return s;
+  /* first visit since wheels became many: the one wheel in spinner.v1 becomes the first wheel; spinner.v1 stays as a backup */
+  const st={current:null,muted:false,wheels:[]};
+  try{
+    const o=JSON.parse(localStorage.getItem(OLD_KEY)||'null'),w=clean(o&&{...o,id:null});
+    if(o)st.muted=!!o.muted;
+    if(w&&!isEmpty(w)){st.wheels.push(w);st.current=w.id}
+  }catch(e){}
+  return st;
+}
+function persist(){
+  $('countW').textContent=store.wheels.length;
+  try{localStorage.setItem(KEY,JSON.stringify({v:2,current:store.current,muted:store.muted,wheels:store.wheels}))}
+  catch(e){if(!saveWarned){saveWarned=true;toast('Couldn\u2019t save on this device. Its storage may be full.')}}
+}
+/* edited: the name or entries changed (links compare it); otherwise only results or use changed */
+function commit(edited=true){
+  const t=now();state.used=t;if(edited){state.edited=t;syncUrlSoon()}
+  if(!store.wheels.includes(state))addWheel(state);
+  store.current=state.id;persist();
+}
+function addWheel(w,i=0){store.wheels.splice(i,0,w);return w}
+function dropWheel(w){const i=store.wheels.indexOf(w);if(i>=0)store.wheels.splice(i,1);return i}
+const lastUsed=()=>store.wheels.find(w=>w.id===store.current)||store.wheels.reduce((a,w)=>!a||w.used>a.used?w:a,null);
 
-/* share links carry the wheel in the #fragment, which never reaches a server */
+/* switching: everything on screen belongs to the open wheel; an empty wheel you leave behind tidies itself away */
+function setDocTitle(){const t=state.title.trim();document.title=t?`${t} \u2013 Spinner`:'Spinner'}
+function openWheel(w){
+  stopSpin();closeWin(false);hideToast();winner=null;
+  const prev=state;
+  if(!store.wheels.includes(w))addWheel(w);
+  if(prev&&prev!==w&&isEmpty(prev))dropWheel(prev);
+  state=w;w.used=now();store.current=w.id;persist();
+  ta.value=w.text;titleIn.value=w.title;
+  refresh();renderResults();setDocTitle();syncUrl();
+  if(drawerOpen)renderList();
+  return w;
+}
+
+/* links carry the wheel in the #fragment, which never reaches a server: {i: wheel id, t: name, e: entries, u: last edit, in seconds} */
 const b64e=s=>{let bin='';new TextEncoder().encode(s).forEach(x=>bin+=String.fromCharCode(x));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
-function shareUrl(){return location.origin+location.pathname+'#w='+b64e(JSON.stringify({t:state.title.trim(),e:lines()}))}
+const here=()=>location.pathname+location.search;
+const linkFor=w=>'#w='+b64e(JSON.stringify({i:w.id,t:w.title.trim(),e:linesOf(w.text),u:Math.floor(w.edited/1000)}));
+/* the address bar always shows the open wheel's link; an empty wheel keeps the plain address */
+function syncUrl(){
+  clearTimeout(urlTimer);
+  const h=state.title.trim()||state.text.trim()?linkFor(state):'';
+  if(location.hash===h)return;
+  try{history.replaceState(null,'',here()+h)}catch(e){}
+}
+function syncUrlSoon(){clearTimeout(urlTimer);urlTimer=setTimeout(syncUrl,400)}
 async function share(){
   if(!entries.length){toast('Add some entries first, then share');return}
-  const url=shareUrl();
-  if(navigator.share&&matchMedia('(pointer: coarse)').matches){try{await navigator.share({title:state.title.trim()||'Spinner',url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  syncUrl();
+  const url=location.origin+here()+linkFor(state),t=state.title.trim();
+  if(navigator.share&&matchMedia('(pointer: coarse)').matches){try{await navigator.share({title:t||'Spinner',url});return}catch(e){if(e&&e.name==='AbortError')return}}
   let ok=false;
   try{await navigator.clipboard.writeText(url);ok=true}catch(e){ok=legacyCopy(url)}
-  if(ok)toast('Link copied. It opens this wheel with your list.');
+  if(ok)toast(t?`Link copied. It opens \u201c${t}\u201d for anyone.`:'Link copied. It opens this wheel for anyone.');
   else{try{window.prompt('Copy this link to share your wheel:',url)}catch(e){toast('Couldn\u2019t copy the link on this browser')}}
 }
 function legacyCopy(t){const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}x.remove();return ok}
-function loadShared(){
-  const m=location.hash.match(/^#w=([A-Za-z0-9_-]+)$/);if(!m)return;
-  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+/* null: no link in the address; false: a link that won't read */
+function readLink(){
+  if(!location.hash.startsWith('#w='))return null;
   try{
-    const d=JSON.parse(b64d(m[1]));if(!d||!Array.isArray(d.e))return;
-    const text=d.e.filter(x=>typeof x==='string').map(x=>x.trim()).filter(Boolean).slice(0,500).join('\n');
-    const title=typeof d.t==='string'?d.t.slice(0,80):'';
-    if(text===state.text&&title===state.title)return;
-    const prev={title:state.title,text:state.text},had=prev.text.trim()!=='';
-    const put=(t,x)=>{state.title=t;state.text=x;titleIn.value=t;ta.value=x;refresh();commit()};
-    put(title,text);
-    toast('Loaded a shared wheel',had?()=>put(prev.title,prev.text):null);
-  }catch(e){}
+    const d=JSON.parse(b64d(location.hash.match(/^#w=([A-Za-z0-9_-]+)$/)[1]));if(!d||!Array.isArray(d.e))return false;
+    return {id:typeof d.i==='string'&&ID_RE.test(d.i)?d.i:null,title:typeof d.t==='string'?d.t.trim().slice(0,80):'',
+      entries:d.e.filter(x=>typeof x==='string').map(x=>x.trim()).filter(Boolean).slice(0,500),u:Number.isFinite(d.u)&&d.u>0?d.u*1000:0};
+  }catch(e){return false}
+}
+const sameAs=(w,d)=>w.title.trim()===d.title&&linesOf(w.text).join('\n')===d.entries.join('\n');
+/* opening a link never overwrites a wheel: it opens yours if you have it, otherwise it adds one */
+function route(){
+  const d=readLink();if(d===null)return false;
+  closeDrawer(false);
+  const back=state||lastUsed();
+  if(d===false||!d.title&&!d.entries.length){
+    openWheel(back||blank());
+    if(d===false)toast('That link didn\u2019t open. It may have been cut short.');
+    return true;
+  }
+  let w=d.id&&store.wheels.find(x=>x.id===d.id);
+  if(w){
+    openWheel(w);
+    /* someone changed it after your last edit: offer theirs alongside, never over yours */
+    if(d.u>w.edited&&!sameAs(w,d))toast(`You already have \u201c${nameOf(w)}\u201d. This link has changes.`,()=>{
+      const c=openWheel(blank({title:copyName(d.title),text:d.entries.join('\n')}));
+      toast('Opened the link\u2019s version as a copy',()=>{dropWheel(c);openWheel(w)});
+    },'Open as copy',10000);
+    return true;
+  }
+  if(!d.id&&(w=store.wheels.find(x=>sameAs(x,d)))){openWheel(w);return true}
+  w=openWheel(blank({id:d.id||newId(),title:d.title,text:d.entries.join('\n'),edited:d.u||now()}));
+  const undo=back&&back!==w&&!isEmpty(back)&&store.wheels.includes(back)?()=>{dropWheel(w);openWheel(back)}:null;
+  toast(`Added \u201c${nameOf(w)}\u201d to your wheels`,undo);
+  return true;
+}
+
+/* My wheels drawer: list, new, rename, duplicate, delete */
+const SV='viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+const ICONS={
+  dots:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg>',
+  rename:`<svg ${SV}><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>`,
+  copy:`<svg ${SV}><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`,
+  del:`<svg ${SV}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>`
+};
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function glyphFor(n){const k=Math.min(n,24),s=360/k;return `radial-gradient(circle,var(--card) 0 16%,transparent 17%),conic-gradient(${Array.from({length:k},(_,i)=>`${colorFor(i,k)} ${(i*s).toFixed(2)}deg ${((i+1)*s).toFixed(2)}deg`).join(',')})`}
+const rowEl=(w,sel)=>$('wlist').querySelector(`[data-id="${w.id}"] ${sel}`);
+function renderList(){
+  const ul=$('wlist');ul.textContent='';
+  store.wheels.forEach(w=>{
+    const li=el('li','wrow'+(w===state?' on':'')),n=linesOf(w.text).length,g=el('span','glyph'+(n?'':' empty'));
+    li.dataset.id=w.id;g.setAttribute('aria-hidden','true');if(n)g.style.background=glyphFor(n);
+    if(renaming===w){
+      const box=el('div','wmain'),inp=el('input','wname-input');
+      inp.value=w.title;inp.maxLength=80;inp.placeholder='Name this wheel';inp.autocomplete='off';inp.setAttribute('aria-label','Wheel name');
+      let fin=false;
+      const finish=save=>{if(fin)return;fin=true;renaming=null;if(save)renameWheel(w,inp.value);renderList();rowEl(w,'.wmain')?.focus()};
+      inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();finish(true)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish(false)}});
+      inp.addEventListener('blur',()=>finish(true));
+      box.append(g,inp);li.append(box);
+    }else{
+      const b=el('button','wmain'),txt=el('span','wtext'),more=el('button','icon wmore');
+      b.type='button';if(w===state)b.setAttribute('aria-current','true');
+      txt.append(el('span','wname'+(w.title.trim()?'':' untitled'),nameOf(w)),el('span','wmeta',n?`${n} ${n===1?'entry':'entries'}`:'Empty'));
+      b.append(g,txt);
+      b.addEventListener('click',()=>{closeDrawer();if(w!==state)openWheel(w)});
+      more.type='button';more.innerHTML=ICONS.dots;more.title='Rename, duplicate or delete';
+      more.setAttribute('aria-label',`Options for ${nameOf(w)}`);more.setAttribute('aria-expanded',expanded===w);
+      more.addEventListener('click',()=>{expanded=expanded===w?null:w;renderList();rowEl(w,'.wmore')?.focus()});
+      li.append(b,more);
+      if(expanded===w){
+        const acts=el('div','wacts');
+        [['Rename',ICONS.rename,()=>{expanded=null;renaming=w;renderList();const i=rowEl(w,'input');i.focus();i.select()}],
+         ['Duplicate',ICONS.copy,()=>duplicateWheel(w)],
+         ['Delete',ICONS.del,()=>deleteWheel(w)]
+        ].forEach(([label,icon,fn])=>{const a=el('button','tool');a.type='button';a.innerHTML=icon;a.append(label);a.addEventListener('click',fn);acts.append(a)});
+        li.append(acts);
+      }
+    }
+    ul.append(li);
+  });
+}
+function renameWheel(w,v){
+  v=v.trim().slice(0,80);if(v===w.title)return;
+  w.title=v;
+  if(w===state){titleIn.value=v;setDocTitle();commit()}else{w.edited=now();persist()}
+}
+function duplicateWheel(w){
+  const c=blank({title:copyName(w.title.trim()),text:w.text});
+  closeDrawer();openWheel(c);
+  toast(`Made a copy of \u201c${nameOf(w)}\u201d`,()=>{dropWheel(c);openWheel(w)});
+}
+function deleteWheel(w){
+  const i=dropWheel(w);if(i<0)return;
+  const wasOpen=w===state;expanded=null;
+  if(wasOpen){state=null;openWheel(store.wheels[i]||store.wheels[i-1]||blank())}else persist();
+  renderList();
+  const rows=$('wlist').children;(rows[Math.min(i,rows.length-1)]?.querySelector('.wmain')||$('newWheel')).focus();
+  toast(`Deleted \u201c${nameOf(w)}\u201d`,()=>{
+    addWheel(w,Math.min(i,store.wheels.length));
+    if(wasOpen)openWheel(w);else persist();
+    if(drawerOpen){renderList();rowEl(w,'.wmain')?.focus()}
+  });
+}
+function newWheel(){
+  closeDrawer(false);
+  if(!isEmpty(state))openWheel(blank());
+  titleIn.focus();
+}
+const shell=()=>[document.querySelector('.top'),document.querySelector('main')];
+function openDrawer(){
+  expanded=null;renaming=null;renderList();
+  $('drawer').hidden=false;drawerOpen=true;document.body.classList.add('locked');
+  shell().forEach(x=>x.inert=true);$('wheelsBtn').setAttribute('aria-expanded','true');
+  ($('wlist').querySelector('.on .wmain')||$('newWheel')).focus();
+}
+function closeDrawer(focus=true){
+  if(!drawerOpen)return;
+  drawerOpen=false;expanded=null;renaming=null;
+  $('drawer').hidden=true;document.body.classList.remove('locked');
+  shell().forEach(x=>x.inert=false);$('wheelsBtn').setAttribute('aria-expanded','false');
+  if(focus)$('wheelsBtn').focus();
 }
 
 /* sound */
 let ac=null;
-function audioInit(){if(state.muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}}
-function blip(f,dur,type,vol,when=0){if(!ac||state.muted)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02)}
+function audioInit(){if(store.muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}}
+function blip(f,dur,type,vol,when=0){if(!ac||store.muted)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02)}
 let lastTick=0;
 function tick(){
   const now=performance.now();if(now-lastTick<45)return;lastTick=now;
@@ -322,27 +544,30 @@ function spin(){
     const t=Math.min(1,(now-t0)/dur),e=1-(1-t)**4;
     rot=r0+(r1-r0)*e;cv.style.transform=`rotate(${rot}deg)`;
     const k=idxAt(rot);if(k!==last){last=k;tick()}
-    if(t<1)requestAnimationFrame(step);else done(idxAt(rot));
+    if(t<1)raf=requestAnimationFrame(step);else done(idxAt(rot));
   };
-  requestAnimationFrame(step);
+  raf=requestAnimationFrame(step);
 }
+/* switching wheels mid-spin stops the spin; nothing is recorded */
+function stopSpin(){if(!spinning)return;cancelAnimationFrame(raf);spinning=false;ta.readOnly=false;rot=mod(rot,360);cv.style.transform=`rotate(${rot}deg)`}
 function done(i){
   spinning=false;ta.readOnly=false;
   rot=mod(rot,360);cv.style.transform=`rotate(${rot}deg)`;
   const w=entries[i],c=colorFor(i,entries.length);
   winner={t:w.t,line:w.line};
   state.results.unshift({t:w.t,at:Date.now()});state.results=state.results.slice(0,100);
-  commit();renderResults();
+  commit(false);renderResults();
   $('win').style.setProperty('--pc',c);
   $('winName').textContent=w.t;$('win').hidden=false;$('again').focus();
   fanfare();boom();
 }
 function closeWin(focus=true){if($('win').hidden)return;$('win').hidden=true;if(focus)hub.focus()}
 
-function toast(msg,undo){
-  undoFn=undo;$('toastMsg').textContent=msg;$('undo').hidden=!undo;$('toast').hidden=false;
-  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true;undoFn=null},6000);
+function toast(msg,fn,label='Undo',ms=6000){
+  undoFn=fn;$('toastMsg').textContent=msg;$('undo').textContent=label;$('undo').hidden=!fn;$('toast').hidden=false;
+  clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,ms);
 }
+function hideToast(){clearTimeout(toastTimer);$('toast').hidden=true;undoFn=null}
 function setText(t,msg){
   const prev=state.text;state.text=t;ta.value=t;refresh();commit();
   if(msg)toast(msg,()=>{state.text=prev;ta.value=prev;refresh();commit()});
@@ -355,7 +580,7 @@ function removeWinner(){
   if(k<0)return;
   lines.splice(k,1);setText(lines.join('\n'),`Removed “${winner.t}”`);winner=null;
 }
-function lines(){return state.text.split('\n').map(l=>l.trim()).filter(Boolean)}
+function lines(){return linesOf(state.text)}
 
 /* events */
 hub.addEventListener('click',spin);
@@ -365,23 +590,38 @@ $('remove').addEventListener('click',removeWinner);
 $('keep').addEventListener('click',()=>closeWin());
 $('winX').addEventListener('click',()=>closeWin());
 $('win').addEventListener('click',e=>{if(e.target===$('win'))closeWin()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('win').hidden)closeWin()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('win').hidden)closeWin();else if(drawerOpen)closeDrawer()});
 ta.addEventListener('input',()=>{state.text=ta.value;refresh();commit()});
-titleIn.addEventListener('input',()=>{state.title=titleIn.value;commit()});
+titleIn.addEventListener('input',()=>{state.title=titleIn.value;commit();setDocTitle()});
 $('shuffle').addEventListener('click',()=>{const a=lines();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}setText(a.join('\n'),'Shuffled the list')});
 $('sort').addEventListener('click',()=>setText(lines().sort((x,y)=>x.localeCompare(y,undefined,{sensitivity:'base',numeric:true})).join('\n'),'Sorted A–Z'));
 $('clear').addEventListener('click',()=>{if(state.text.trim())setText('','Cleared all entries')});
-$('clearR').addEventListener('click',()=>{const prev=state.results;state.results=[];renderResults();commit();toast('Cleared results',()=>{state.results=prev;renderResults();commit()})});
-$('undo').addEventListener('click',()=>{const f=undoFn;undoFn=null;$('toast').hidden=true;if(f)f()});
-$('mute').addEventListener('click',()=>{state.muted=!state.muted;setMute();commit()});
+$('clearR').addEventListener('click',()=>{const prev=state.results;state.results=[];renderResults();commit(false);toast('Cleared results',()=>{state.results=prev;renderResults();commit(false)})});
+$('undo').addEventListener('click',()=>{const f=undoFn;hideToast();if(f)f()});
+$('mute').addEventListener('click',()=>{store.muted=!store.muted;setMute();persist()});
 $('share').addEventListener('click',share);
-window.addEventListener('hashchange',loadShared);
+$('wheelsBtn').addEventListener('click',openDrawer);
+$('drawerX').addEventListener('click',()=>closeDrawer());
+$('drawer').addEventListener('click',e=>{if(e.target===$('drawer'))closeDrawer()});
+$('newWheel').addEventListener('click',newWheel);
+window.addEventListener('hashchange',route);
+/* another tab saved: take its wheels, keep the one open here as it is */
+window.addEventListener('storage',e=>{
+  if(e.key!==KEY)return;
+  const s=readStore();if(!s)return;
+  const i=s.wheels.findIndex(w=>w.id===state.id);
+  if(i>=0)s.wheels[i]=state;else if(!isEmpty(state))s.wheels.unshift(state);
+  store.wheels=s.wheels;store.muted=s.muted;store.current=s.current;
+  setMute();$('countW').textContent=store.wheels.length;
+  if(drawerOpen&&!renaming){expanded=null;renderList()}
+});
 const tabs=[[$('tabE'),$('paneE')],[$('tabR'),$('paneR')]];
 tabs.forEach(([t],k)=>t.addEventListener('click',()=>tabs.forEach(([b,p],j)=>{b.setAttribute('aria-selected',j===k);p.hidden=j!==k})));
 
-ta.value=state.text;titleIn.value=state.title;
-refresh();renderResults();setMute();
-loadShared();
+store=loadStore();
+store.wheels=store.wheels.filter(w=>!isEmpty(w)||w.id===store.current);
+setMute();
+if(!route())openWheel(lastUsed()||blank());
 }
 </script>
 </body>
